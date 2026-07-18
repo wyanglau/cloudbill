@@ -17,6 +17,9 @@ htmlcov/
 pgdata/
 *.db
 
+# Preview capture intermediates (docs/preview.gif itself is committed)
+docs/_frames/
+
 # OS / editor
 .DS_Store
 .idea/

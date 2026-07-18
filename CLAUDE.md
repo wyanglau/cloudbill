@@ -70,8 +70,8 @@ Layers (dependencies point downward only):
 - **Specs vault**: `specs/` is an Obsidian-compatible vault (wikilinks + frontmatter)
   recording functionality, goals, and reasons — one note per feature, ADRs for
   decisions. **When you change a feature, update its note in the same change.**
-  Note: a global PreToolUse hook blocks Write on most `.md` paths — create/edit spec
-  notes via shell heredocs if the hook is still active.
+  Note: if your Claude Code setup blocks `.md` writes via a PreToolUse hook,
+  create/edit spec notes via shell heredocs instead.
 - **Single tenant**: no auth. Do not expose this deployment publicly as-is.
 - **Read-only cloud access**: providers must never call mutating cloud APIs. AWS IAM
   policy needs only `ce:GetCostAndUsage`.
@@ -79,9 +79,9 @@ Layers (dependencies point downward only):
 ## Commands
 
 ```bash
-# Local dev (venv) — needs Python >= 3.11; on this machine system python3 is 3.9,
-# so use Homebrew's interpreter:
-/opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev]'
+# Local dev (venv) — needs Python >= 3.11 (macOS system python3 is often older;
+# use a Homebrew/pyenv interpreter, e.g. python3.12)
+python3.12 -m venv .venv && .venv/bin/pip install -e '.[dev,gcp,azure]'
 .venv/bin/uvicorn app.main:app --reload           # needs DATABASE_URL (see .env.example)
 
 # Tests (SQLite in-memory; no Postgres/AWS/Anthropic needed)
