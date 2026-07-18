@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"
     cost_lookback_days: int = 30
 
+    # Demo mode: all providers serve deterministic synthetic data (no cloud creds
+    # needed) and the DB is auto-seeded on startup. For presentations/trials.
+    demo_mode: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:

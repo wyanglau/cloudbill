@@ -1,4 +1,4 @@
-/* Dashboard: loads data from the JSON API and renders the chart, tables, chat, digest. */
+/* Dashboard page: summary tiles, stacked daily-cost chart, recent anomalies. */
 "use strict";
 
 const DARK = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -12,24 +12,6 @@ const GRID = DARK ? "#2c2c2a" : "#e1e0d9";
 const INK_MUTED = "#898781";
 const MAX_SERIES = 7;
 
-const usd = (n) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
-
-async function fetchJSON(url, options) {
-  const res = await fetch(url, options);
-  let body = null;
-  try {
-    body = await res.json();
-  } catch {
-    throw new Error(`Unexpected response from ${url} (HTTP ${res.status})`);
-  }
-  if (!res.ok || !body.success) {
-    throw new Error(body && body.error ? body.error : `Request failed (HTTP ${res.status})`);
-  }
-  return body.data;
-}
-
-/* ---------- summary tiles ---------- */
 async function loadSummary() {
   try {
     const s = await fetchJSON("/api/costs/summary?days=30");
@@ -55,7 +37,6 @@ function renderServicesTable(services) {
   }
 }
 
-/* ---------- stacked daily cost chart ---------- */
 async function loadChart() {
   let rows;
   try {
@@ -117,9 +98,7 @@ async function loadChart() {
           labels: { color: INK_MUTED, boxWidth: 10, boxHeight: 10, font: { size: 11 } },
         },
         tooltip: {
-          callbacks: {
-            label: (ctx) => ` ${ctx.dataset.label}: ${usd(ctx.parsed.y)}`,
-          },
+          callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${usd(ctx.parsed.y)}` },
         },
       },
       scales: {
@@ -139,7 +118,6 @@ async function loadChart() {
   });
 }
 
-/* ---------- anomalies table ---------- */
 async function loadAnomalies() {
   const tbody = document.querySelector("#anomalies-table tbody");
   try {
@@ -149,7 +127,7 @@ async function loadAnomalies() {
       tbody.innerHTML = `<tr><td colspan="5" class="empty">No anomalies detected.</td></tr>`;
       return;
     }
-    for (const a of rows) {
+    for (const a of rows.slice(0, 5)) {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${esc(a.date)}</td><td>${esc(a.provider)} / ${esc(a.service)}</td>
         <td class="num">${usd(a.previous_amount)}</td>
@@ -160,63 +138,6 @@ async function loadAnomalies() {
   } catch (err) {
     tbody.innerHTML = `<tr><td colspan="5" class="empty">${esc(err.message)}</td></tr>`;
   }
-}
-
-/* ---------- chat ---------- */
-function appendMessage(text, cls) {
-  const log = document.getElementById("chat-log");
-  const div = document.createElement("div");
-  div.className = `msg ${cls}`;
-  div.textContent = text;
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
-}
-
-document.getElementById("chat-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const input = document.getElementById("chat-input");
-  const button = event.target.querySelector("button");
-  const question = input.value.trim();
-  if (!question) return;
-  appendMessage(question, "user");
-  input.value = "";
-  button.disabled = true;
-  try {
-    const data = await fetchJSON("/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-    });
-    appendMessage(data.answer, "bot");
-  } catch (err) {
-    appendMessage(err.message, "bot error");
-  } finally {
-    button.disabled = false;
-    input.focus();
-  }
-});
-
-/* ---------- weekly digest ---------- */
-document.getElementById("digest-btn").addEventListener("click", async (event) => {
-  const button = event.target;
-  const out = document.getElementById("digest-output");
-  button.disabled = true;
-  out.hidden = false;
-  out.textContent = "Generating digest…";
-  try {
-    const d = await fetchJSON("/api/digest/weekly");
-    out.textContent = d.narrative || "No digest content.";
-  } catch (err) {
-    out.textContent = `Failed to generate digest: ${err.message}`;
-  } finally {
-    button.disabled = false;
-  }
-});
-
-function esc(value) {
-  const div = document.createElement("div");
-  div.textContent = String(value);
-  return div.innerHTML;
 }
 
 loadSummary();

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tiles" aria-label="Summary">
+  <div class="tile">
+    <span class="tile-label">Total spend (30d)</span>
+    <span class="tile-value" id="tile-total">—</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">By provider</span>
+    <span class="tile-value tile-small" id="tile-providers">—</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">Anomalies flagged (30d)</span>
+    <span class="tile-value" id="tile-anomalies">—</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Daily cost by service</h2>
+  <div class="chart-wrap"><canvas id="cost-chart" role="img"
+    aria-label="Stacked daily cloud cost by service"></canvas></div>
+  <details class="table-view">
+    <summary>View as table (per-service totals)</summary>
+    <table id="services-table">
+      <thead><tr><th scope="col">Provider</th><th scope="col">Service</th>
+        <th scope="col" class="num">Total (30d)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Recent anomalies</h2>
+    <a class="panel-link" href="/anomalies">View all →</a>
+  </div>
+  <table id="anomalies-table">
+    <thead><tr><th scope="col">Date</th><th scope="col">Service</th>
+      <th scope="col" class="num">Before</th><th scope="col" class="num">After</th>
+      <th scope="col" class="num">Change</th></tr></thead>
+    <tbody><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+  </table>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script src="/static/dashboard.js"></script>
+{% endblock %}

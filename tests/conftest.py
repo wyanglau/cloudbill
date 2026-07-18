@@ -21,6 +21,18 @@ from app.db.models import Base, CostRecord
 
 
 @pytest.fixture()
+def demo_mode(monkeypatch):
+    """Enable DEMO_MODE for the duration of a test (settings cache handled)."""
+    from app.config import get_settings
+
+    monkeypatch.setenv("DEMO_MODE", "true")
+    get_settings.cache_clear()
+    yield
+    monkeypatch.delenv("DEMO_MODE", raising=False)
+    get_settings.cache_clear()
+
+
+@pytest.fixture()
 def engine():
     engine = create_engine(
         "sqlite://",

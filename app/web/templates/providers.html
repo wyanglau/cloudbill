@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="cards" id="provider-cards" aria-label="Cloud providers">
+  <p class="empty">Loading providers…</p>
+</section>
+<section class="panel">
+  <h2>How ingestion works</h2>
+  <p class="help-text">
+    CloudBill pulls read-only daily costs per service from each connected provider,
+    stores them in Postgres, and scans every ingest for day-over-day spikes above the
+    configured threshold (default 20%). AWS uses Cost Explorer
+    (<code>ce:GetCostAndUsage</code>); GCP and Azure integrations are planned — in demo
+    mode all three serve synthetic data so you can explore the full product.
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/providers.js"></script>
+{% endblock %}

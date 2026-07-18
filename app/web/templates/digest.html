@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="tiles" aria-label="Digest summary">
+  <div class="tile">
+    <span class="tile-label">This week</span>
+    <span class="tile-value" id="digest-total">—</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">Previous week</span>
+    <span class="tile-value" id="digest-previous">—</span>
+  </div>
+  <div class="tile">
+    <span class="tile-label">Week over week</span>
+    <span class="tile-value" id="digest-change">—</span>
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Top cost drivers</h2>
+    <table id="drivers-table">
+      <thead><tr><th scope="col">Provider</th><th scope="col">Service</th>
+        <th scope="col" class="num">Spend</th></tr></thead>
+      <tbody><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Biggest changes</h2>
+    <table id="changes-table">
+      <thead><tr><th scope="col">Service</th><th scope="col" class="num">Last week</th>
+        <th scope="col" class="num">This week</th><th scope="col" class="num">Change</th></tr></thead>
+      <tbody><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+    </table>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Narrative</h2>
+    <button id="digest-refresh" type="button">Regenerate</button>
+  </div>
+  <pre id="digest-output" class="digest">Loading…</pre>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/digest.js"></script>
+{% endblock %}

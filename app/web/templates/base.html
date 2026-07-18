@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page_title }} — CloudBill</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  {% block head %}{% endblock %}
+</head>
+<body class="app">
+  <aside class="sidebar">
+    <div class="brand">Cloud<span>Bill</span></div>
+    <nav aria-label="Main">
+      {% for id, page in pages.items() %}
+      <a href="{{ page[0] }}" class="nav-link{% if id == active_page %} active{% endif %}"
+         {% if id == active_page %}aria-current="page"{% endif %}>{{ page[2] }}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      <span id="demo-badge" class="badge badge-demo" hidden>Demo mode</span>
+      <span id="ai-badge" class="badge badge-muted" hidden>AI answers off</span>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="pagebar">
+      <h1>{{ page_title }}</h1>
+      <div id="demo-banner" class="demo-banner" hidden>
+        <span>Synthetic demo data — no cloud account connected.</span>
+        <button id="demo-reset-btn" type="button" class="ghost">Reset demo data</button>
+      </div>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+  </div>
+  <script src="/static/shared.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

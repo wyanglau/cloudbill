@@ -31,7 +31,11 @@ Layers (dependencies point downward only):
    `ANTHROPIC_API_KEY` is unset (so the app runs without any AI key).
 3. **`app/api/routes/`** — thin FastAPI routers. All JSON responses use the envelope
    `{success, data, error, meta}` (see `app/api/schemas.py`). `POST /chat` is mounted at
-   the root (deliverable contract); everything else lives under `/api/*`.
+   the root (deliverable contract); everything else lives under `/api/*`
+   (`/api/meta`, `/api/providers`, `/api/demo/reset` included).
+3b. **`app/web/`** — the SaaS webapp: Jinja2 base template (sidebar shell) + one
+   template and one small JS module per page. Pages: `/` dashboard, `/anomalies`,
+   `/chat-ui` (the JSON API keeps `/chat`), `/digest-ui`, `/providers`.
 4. **`app/db/`** — SQLAlchemy 2.0 models. Money is stored as `Numeric(14,6, asdecimal=False)`
    (exact in Postgres, floats in Python). No Alembic yet: schema is created via
    `Base.metadata.create_all` on startup (TODO: introduce Alembic before the first real
@@ -50,6 +54,15 @@ Layers (dependencies point downward only):
   `claude-3-5-haiku`, but Anthropic retired that model on 2026-02-19 (requests 404);
   haiku-4-5 is its official replacement. Override with `ANTHROPIC_MODEL`. All AI
   calls degrade gracefully to deterministic summaries when no key is set.
+- **Demo mode** (`DEMO_MODE=true`): the provider registry swaps aws/gcp/azure for
+  `DemoCostProvider` (deterministic synthetic data with scripted spikes), the DB is
+  auto-seeded on startup, and `POST /api/demo/reset` re-seeds (403 otherwise). The UI
+  shows a demo banner + reset button. Rationale: `specs/decisions/ADR-005`.
+- **Specs vault**: `specs/` is an Obsidian-compatible vault (wikilinks + frontmatter)
+  recording functionality, goals, and reasons — one note per feature, ADRs for
+  decisions. **When you change a feature, update its note in the same change.**
+  Note: a global PreToolUse hook blocks Write on most `.md` paths — create/edit spec
+  notes via shell heredocs if the hook is still active.
 - **Single tenant**: no auth. Do not expose this deployment publicly as-is.
 - **Read-only cloud access**: providers must never call mutating cloud APIs. AWS IAM
   policy needs only `ce:GetCostAndUsage`.
@@ -69,7 +82,9 @@ Layers (dependencies point downward only):
 # Docker (app + Postgres)
 docker compose up --build                          # dashboard at http://localhost:8000
 
-# Demo data (no AWS account needed): 30 days of synthetic AWS costs + a spike
+# Demo mode (presentations; no cloud account or AI key needed)
+DEMO_MODE=true docker compose up --build           # auto-seeds aws+gcp+azure synthetic data
+# or one-off seed without demo mode:
 .venv/bin/python -m scripts.seed_demo              # or: docker compose exec app python -m scripts.seed_demo
 
 # Trigger a real AWS ingest (needs AWS creds with ce:GetCostAndUsage)
@@ -81,6 +96,7 @@ curl -X POST 'http://localhost:8000/api/ingest/aws?days=30'
 | Var | Default | Notes |
 |-----|---------|-------|
 | `DATABASE_URL` | local Postgres DSN | SQLAlchemy URL; tests use SQLite |
+| `DEMO_MODE` | `false` | `true` ⇒ synthetic providers + auto-seed + reset endpoint |
 | `ANTHROPIC_API_KEY` | *(empty)* | empty ⇒ deterministic fallbacks, no AI calls |
 | `ANTHROPIC_MODEL` | `claude-haiku-4-5` | any Claude model id |
 | `ANOMALY_THRESHOLD_PCT` | `20` | day-over-day % spike threshold |

@@ -1,23 +1,43 @@
 # CloudBill
 
-Multi-cloud billing AI assistant for SMBs (MVP). Ingests AWS Cost Explorer data
-(GCP/Azure stubbed), flags >20% day-over-day spend spikes, answers billing questions in
-plain English via Claude, and generates a weekly cost digest — with a one-page dashboard.
+Multi-cloud billing AI assistant for SMBs. Ingests AWS Cost Explorer data
+(GCP/Azure stubbed for live use, fully working in demo mode), flags >20%
+day-over-day spend spikes, answers billing questions in plain English via
+Claude, and generates a weekly cost digest — behind a multi-page webapp.
 
-## Quick start
+## Demo mode (zero credentials)
 
 ```bash
-cp .env.example .env          # add ANTHROPIC_API_KEY for AI answers (optional)
-docker compose up --build
-docker compose exec app python -m scripts.seed_demo   # demo data, no AWS account needed
+DEMO_MODE=true docker compose up --build
 open http://localhost:8000
 ```
 
-Ask a question:
+All three providers serve deterministic synthetic data (auto-seeded, with
+scripted spikes so anomalies always show), and chat/digest fall back to
+data summaries if no `ANTHROPIC_API_KEY` is set. Use the in-app
+"Reset demo data" button (or `POST /api/demo/reset`) between presentations.
+
+## Real use
+
+```bash
+cp .env.example .env          # AWS creds (ce:GetCostAndUsage) + optional ANTHROPIC_API_KEY
+docker compose up --build
+curl -X POST 'localhost:8000/api/ingest/aws?days=30'
+```
+
+## Webapp pages
+
+`/` dashboard · `/anomalies` · `/chat-ui` (ask questions) · `/digest-ui` · `/providers`
+
+Ask via API:
 
 ```bash
 curl -s -X POST localhost:8000/chat -H 'content-type: application/json' \
   -d '{"question": "Why did my bill spike this week?"}'
 ```
 
-See `CLAUDE.md` for architecture, commands, and conventions.
+## Docs
+
+- `CLAUDE.md` — architecture, commands, conventions.
+- `specs/` — Obsidian-compatible spec vault: goals, one note per feature, and
+  decision records (open the folder as a vault; start at `specs/Home.md`).
