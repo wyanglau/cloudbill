@@ -1,0 +1,23 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker volumes / local data
+pgdata/
+*.db
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
