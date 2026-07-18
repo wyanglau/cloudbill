@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CloudBill — know why the bill went up</title>
+  <meta name="description" content="CloudBill watches your AWS, GCP, and Azure spend daily, flags the line that jumped, and explains it in plain English." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="landing">
+  <header class="site-head">
+    <a class="brand" href="/">Cloud<em>Bill</em></a>
+    <nav class="site-nav" aria-label="Product">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/anomalies">Anomalies</a>
+      <a href="/chat-ui">Ask</a>
+      <a href="/digest-ui">Digest</a>
+      <a href="/providers">Providers</a>
+    </nav>
+    <a class="btn btn-ink" href="/dashboard">Open the app</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Cloud cost assistant for small teams</p>
+        <h1>Know <span class="hl hl-anim">why</span> the bill went&nbsp;up.</h1>
+        <p class="lede">
+          CloudBill records your AWS, GCP, and Azure spend every day, flags the
+          service that jumped, and explains the change in plain English — before
+          the invoice does.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-ink" href="/dashboard">Open the live demo</a>
+          <a class="btn btn-paper" href="/digest-ui">Read this week's digest</a>
+        </div>
+        <p class="demo-pill" id="landing-demo-pill" hidden>
+          <span class="hl hl-static">Demo mode is on</span> — everything you'll see is synthetic data.
+        </p>
+      </div>
+
+      <figure class="statement" aria-label="Example: a daily statement with one flagged line">
+        <figcaption class="statement-head">
+          <span>Daily statement</span><span class="statement-date">yesterday</span>
+        </figcaption>
+        <ul class="statement-rows">
+          <li class="srow" style="--i:0"><span class="s-provider">aws</span><span class="s-name">EC2 — Compute</span><span class="s-amt">$100.80</span></li>
+          <li class="srow srow-flagged" style="--i:1">
+            <span class="s-provider">aws</span>
+            <span class="s-name"><span class="hl hl-anim hl-late">EC2 — Compute, day before: $41.88</span></span>
+            <span class="s-amt flag-chip">▲ +140% flagged</span>
+          </li>
+          <li class="srow" style="--i:2"><span class="s-provider">aws</span><span class="s-name">RDS</span><span class="s-amt">$18.22</span></li>
+          <li class="srow" style="--i:3"><span class="s-provider">gcp</span><span class="s-name">BigQuery</span><span class="s-amt">$12.40</span></li>
+          <li class="srow" style="--i:4"><span class="s-provider">azure</span><span class="s-name">Virtual Machines</span><span class="s-amt">$22.05</span></li>
+          <li class="srow" style="--i:5"><span class="s-provider">gcp</span><span class="s-name">Cloud Storage</span><span class="s-amt">$4.31</span></li>
+        </ul>
+        <div class="statement-foot">
+          <span>14 services · 3 providers</span><span class="s-amt">$157.78 / day</span>
+        </div>
+      </figure>
+    </section>
+
+    <section class="strip" aria-label="What CloudBill does">
+      <article class="strip-item">
+        <h2>Watches every service, daily</h2>
+        <p>Read-only ingestion of per-service costs from each cloud. AWS needs one
+        permission: <code>ce:GetCostAndUsage</code>. Nothing can be changed from here.</p>
+      </article>
+      <article class="strip-item">
+        <h2>Flags the jump next morning</h2>
+        <p>Any service that rises more than 20% day-over-day gets a line on the
+        anomaly ledger — with the before and after amounts, not just an alert.</p>
+      </article>
+      <article class="strip-item">
+        <h2>Explains it in plain English</h2>
+        <p>Ask "why did my bill spike?" in chat, or read the weekly digest:
+        what you spent, what changed, and what to do about it.</p>
+      </article>
+    </section>
+
+    <section class="how">
+      <h2 class="section-title">How it works</h2>
+      <ol class="how-steps">
+        <li>
+          <span class="step-no">1</span>
+          <h3>Connect read-only</h3>
+          <p>Point CloudBill at your billing APIs with read-only credentials —
+          or start in demo mode with no account at all.</p>
+        </li>
+        <li>
+          <span class="step-no">2</span>
+          <h3>Costs land in the ledger</h3>
+          <p>Every ingest upserts one row per provider, service, and day, so
+          re-runs never duplicate or corrupt history.</p>
+        </li>
+        <li>
+          <span class="step-no">3</span>
+          <h3>Spikes get highlighted</h3>
+          <p>Each ingest is scanned immediately. Flags show up on the dashboard,
+          in chat answers, and in the weekly digest.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="providers-strip" aria-label="Supported providers">
+      <span class="p-item"><strong>AWS</strong> live</span>
+      <span class="p-item"><strong>GCP</strong> planned</span>
+      <span class="p-item"><strong>Azure</strong> planned</span>
+      <span class="p-item p-demo">all three in <a href="/providers">demo mode</a></span>
+    </section>
+
+    <section class="closer">
+      <h2>See it on your own numbers — or ours.</h2>
+      <div class="cta-row">
+        <a class="btn btn-ink" href="/dashboard">Open the live demo</a>
+        <a class="btn btn-paper" href="/chat-ui">Ask a billing question</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span>CloudBill — single-tenant MVP. Run it yourself: <code>docker compose up</code></span>
+    <span>Specs live in <code>specs/</code> (Obsidian vault)</span>
+  </footer>
+
+  <script>
+    (async () => {
+      try {
+        const res = await fetch("/api/meta");
+        const body = await res.json();
+        if (body.success && body.data.demo_mode) {
+          document.getElementById("landing-demo-pill").hidden = false;
+        }
+      } catch { /* landing works without the API */ }
+    })();
+  </script>
+</body>
+</html>

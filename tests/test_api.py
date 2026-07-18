@@ -15,8 +15,14 @@ def test_health(client):
     assert body == {"success": True, "data": {"status": "ok"}, "error": None, "meta": None}
 
 
-def test_dashboard_serves_html(client):
+def test_landing_serves_html(client):
     response = client.get("/")
+    assert response.status_code == 200
+    assert "CloudBill" in response.text
+
+
+def test_dashboard_serves_html(client):
+    response = client.get("/dashboard")
     assert response.status_code == 200
     assert "CloudBill" in response.text
 

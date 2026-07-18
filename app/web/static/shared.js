@@ -2,7 +2,11 @@
 "use strict";
 
 const usd = (n) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+  n.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  });
 
 async function fetchJSON(url, options) {
   const res = await fetch(url, options);
@@ -13,7 +17,9 @@ async function fetchJSON(url, options) {
     throw new Error(`Unexpected response from ${url} (HTTP ${res.status})`);
   }
   if (!res.ok || !body.success) {
-    throw new Error(body && body.error ? body.error : `Request failed (HTTP ${res.status})`);
+    throw new Error(
+      body && body.error ? body.error : `Request failed (HTTP ${res.status})`,
+    );
   }
   return body.data;
 }
@@ -25,10 +31,12 @@ function esc(value) {
 }
 
 async function initShell() {
+  const badge = document.getElementById("demo-badge");
+  if (!badge) return; // pages without the app shell (landing) skip this
   try {
     const meta = await fetchJSON("/api/meta");
     if (meta.demo_mode) {
-      document.getElementById("demo-badge").hidden = false;
+      badge.hidden = false;
       const banner = document.getElementById("demo-banner");
       banner.hidden = false;
       const resetBtn = document.getElementById("demo-reset-btn");

@@ -27,7 +27,7 @@ curl -X POST 'localhost:8000/api/ingest/aws?days=30'
 
 ## Webapp pages
 
-`/` dashboard · `/anomalies` · `/chat-ui` (ask questions) · `/digest-ui` · `/providers`
+`/` home · `/dashboard` · `/anomalies` · `/chat-ui` (ask questions) · `/digest-ui` · `/providers`
 
 Ask via API:
 

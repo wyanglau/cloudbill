@@ -36,6 +36,7 @@ matching note in the same change that alters a feature.
 - [[ADR-003 AI Model Selection]]
 - [[ADR-004 Money Storage]]
 - [[ADR-005 Demo Mode Design]]
+- [[ADR-006 Design Language]]
 
 ## Conventions
 

@@ -12,9 +12,9 @@ STATIC_DIR = WEB_DIR / "static"
 templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
 router = APIRouter(include_in_schema=False)
 
-# nav id -> (path, template, page title)
+# nav id -> (path, template, page title) — the app pages shown in the sidebar
 PAGES: dict[str, tuple[str, str, str]] = {
-    "dashboard": ("/", "dashboard.html", "Dashboard"),
+    "dashboard": ("/dashboard", "dashboard.html", "Dashboard"),
     "anomalies": ("/anomalies", "anomalies.html", "Anomalies"),
     "chat": ("/chat-ui", "chat.html", "Ask CloudBill"),
     "digest": ("/digest-ui", "digest.html", "Weekly digest"),
@@ -30,6 +30,14 @@ def _render(request: Request, page: str) -> HTMLResponse:
 
 
 @router.get("/", response_class=HTMLResponse)
+def landing(request: Request) -> HTMLResponse:
+    """Product home page (marketing shell, no sidebar)."""
+    return templates.TemplateResponse(
+        request, "landing.html", {"page_title": "CloudBill", "pages": PAGES}
+    )
+
+
+@router.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request) -> HTMLResponse:
     return _render(request, "dashboard")
 

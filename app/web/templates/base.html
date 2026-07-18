@@ -4,12 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ page_title }} — CloudBill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
   {% block head %}{% endblock %}
 </head>
 <body class="app">
   <aside class="sidebar">
-    <div class="brand">Cloud<span>Bill</span></div>
+    <a class="brand" href="/">Cloud<em>Bill</em></a>
     <nav aria-label="Main">
       {% for id, page in pages.items() %}
       <a href="{{ page[0] }}" class="nav-link{% if id == active_page %} active{% endif %}"
@@ -18,14 +21,14 @@
     </nav>
     <div class="sidebar-foot">
       <span id="demo-badge" class="badge badge-demo" hidden>Demo mode</span>
-      <span id="ai-badge" class="badge badge-muted" hidden>AI answers off</span>
+      <span id="ai-badge" class="badge badge-rail" hidden>AI answers off</span>
     </div>
   </aside>
   <div class="content">
     <header class="pagebar">
       <h1>{{ page_title }}</h1>
       <div id="demo-banner" class="demo-banner" hidden>
-        <span>Synthetic demo data — no cloud account connected.</span>
+        <span><span class="hl hl-static">Demo mode</span> — synthetic data, no cloud account connected.</span>
         <button id="demo-reset-btn" type="button" class="ghost">Reset demo data</button>
       </div>
     </header>

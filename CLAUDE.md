@@ -33,9 +33,13 @@ Layers (dependencies point downward only):
    `{success, data, error, meta}` (see `app/api/schemas.py`). `POST /chat` is mounted at
    the root (deliverable contract); everything else lives under `/api/*`
    (`/api/meta`, `/api/providers`, `/api/demo/reset` included).
-3b. **`app/web/`** — the SaaS webapp: Jinja2 base template (sidebar shell) + one
-   template and one small JS module per page. Pages: `/` dashboard, `/anomalies`,
+3b. **`app/web/`** — the SaaS webapp: `/` is the product landing page (standalone
+   template); app pages share the sidebar shell: `/dashboard`, `/anomalies`,
    `/chat-ui` (the JSON API keeps `/chat`), `/digest-ui`, `/providers`.
+   Design language is "the auditor's highlighter" (see `specs/decisions/ADR-006`):
+   cool paper + ink tokens, Bricolage Grotesque / Instrument Sans / Spline Sans Mono
+   via Google Fonts CDN, and a yellow `.hl` highlighter swipe as the signature mark
+   for anomalous figures. Chart panels keep the validated dataviz palette/surfaces.
 4. **`app/db/`** — SQLAlchemy 2.0 models. Money is stored as `Numeric(14,6, asdecimal=False)`
    (exact in Postgres, floats in Python). No Alembic yet: schema is created via
    `Base.metadata.create_all` on startup (TODO: introduce Alembic before the first real

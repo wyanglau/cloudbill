@@ -36,9 +36,16 @@ def test_demo_reset_in_demo_mode(client, demo_mode):
     assert data["providers"] == ["aws", "azure", "gcp"]
 
 
+def test_landing_page(client):
+    html = client.get("/").text
+    assert "Know" in html and "the bill went" in html  # hero thesis
+    assert "Daily statement" in html                    # signature artifact
+    assert 'href="/dashboard"' in html                  # CTA into the app
+
+
 def test_all_pages_render(client):
     for path, marker in [
-        ("/", "Daily cost by service"),
+        ("/dashboard", "Daily cost by service"),
         ("/anomalies", "Day-over-day spikes"),
         ("/chat-ui", "chat-form"),
         ("/digest-ui", "Top cost drivers"),
