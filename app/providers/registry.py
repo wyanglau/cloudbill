@@ -15,9 +15,6 @@ _FACTORIES: dict[str, Callable[[], CostProvider]] = {
     "azure": AzureCostProvider,
 }
 
-# Providers with a real (non-stub) live integration.
-LIVE_IMPLEMENTED: frozenset[str] = frozenset({"aws"})
-
 SUPPORTED_PROVIDERS: tuple[str, ...] = tuple(sorted(_FACTORIES))
 
 
@@ -32,19 +29,25 @@ def get_provider(name: str) -> CostProvider:
     return _FACTORIES[normalized]()
 
 
+def _is_configured(name: str) -> bool:
+    settings = get_settings()
+    if name == "aws":
+        # boto3 resolves credentials via its default chain; not cheaply verifiable here
+        return True
+    if name == "gcp":
+        return bool(settings.gcp_billing_table)
+    if name == "azure":
+        return bool(settings.azure_subscription_id)
+    return False
+
+
 def provider_status(name: str) -> dict:
-    """UI-facing status for one provider."""
+    """UI-facing status for one provider. All three have live integrations now;
+    gcp/azure report needs_config until their env vars are set."""
     demo = get_settings().demo_mode
-    implemented = name in LIVE_IMPLEMENTED
-    if demo:
-        status = "ready"
-    elif implemented:
-        status = "ready"
-    else:
-        status = "not_implemented"
     return {
         "name": name,
         "mode": "demo" if demo else "live",
-        "implemented": implemented,
-        "status": status,
+        "implemented": True,
+        "status": "ready" if demo or _is_configured(name) else "needs_config",
     }

@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"
     cost_lookback_days: int = 30
 
+    # GCP: full BigQuery billing-export table id, e.g.
+    # my-project.billing.gcp_billing_export_v1_XXXXXX (auth via ADC)
+    gcp_billing_table: str = ""
+    # Azure: subscription to query; auth via DefaultAzureCredential
+    # (AZURE_TENANT_ID / AZURE_CLIENT_ID / AZURE_CLIENT_SECRET or CLI login)
+    azure_subscription_id: str = ""
+
     # Demo mode: all providers serve deterministic synthetic data (no cloud creds
     # needed) and the DB is auto-seeded on startup. For presentations/trials.
     demo_mode: bool = False

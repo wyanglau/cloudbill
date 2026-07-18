@@ -72,12 +72,14 @@ def test_chat_rejects_missing_body(client):
     assert response.json()["success"] is False
 
 
-def test_ingest_stub_provider_returns_501(client):
+def test_ingest_unconfigured_provider_returns_501(client):
+    # gcp has a live integration but no GCP_BILLING_TABLE configured in tests
     response = client.post("/api/ingest/gcp")
     assert response.status_code == 501
     body = response.json()
     assert body["success"] is False
-    assert "not implemented" in body["error"]
+    assert "not configured" in body["error"]
+    assert "GCP_BILLING_TABLE" in body["error"]
 
 
 def test_ingest_unknown_provider_returns_404(client):

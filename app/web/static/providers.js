@@ -3,7 +3,7 @@
 
 const STATUS_LABELS = {
   ready: "Ready",
-  not_implemented: "Coming soon",
+  needs_config: "Needs configuration",
 };
 
 async function loadProviders() {
@@ -41,11 +41,13 @@ function providerCard(p) {
     button.disabled = true;
     result.textContent = "Ingesting…";
     try {
-      const data = await fetchJSON(`/api/ingest/${encodeURIComponent(p.name)}?days=30`, {
-        method: "POST",
-      });
-      result.textContent =
-        `${data.records_upserted} records, ${data.anomalies_detected} new anomalies.`;
+      const data = await fetchJSON(
+        `/api/ingest/${encodeURIComponent(p.name)}?days=30`,
+        {
+          method: "POST",
+        },
+      );
+      result.textContent = `${data.records_upserted} records, ${data.anomalies_detected} new anomalies.`;
     } catch (err) {
       result.textContent = err.message;
     } finally {
@@ -62,7 +64,10 @@ function cardBlurb(p) {
   if (p.name === "aws") {
     return "Live integration via Cost Explorer (read-only ce:GetCostAndUsage). Uses the standard AWS credential chain.";
   }
-  return "Planned integration — see the TODO plan in app/providers/. Enable demo mode to preview with synthetic data.";
+  if (p.name === "gcp") {
+    return "Live integration via your BigQuery billing export. Set GCP_BILLING_TABLE (project.dataset.table); auth via Application Default Credentials.";
+  }
+  return "Live integration via the Cost Management Query API. Set AZURE_SUBSCRIPTION_ID plus service-principal credentials (Cost Management Reader role).";
 }
 
 loadProviders();

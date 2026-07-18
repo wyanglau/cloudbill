@@ -21,10 +21,15 @@ FastAPI (app/api) <─────┘        app/web = dashboard (plain HTML + C
 
 Layers (dependencies point downward only):
 
-1. **`app/providers/`** — `CostProvider` abstraction. `aws.py` is a real AWS Cost Explorer
-   integration (read-only `ce:GetCostAndUsage`); `gcp.py` / `azure.py` raise
-   `ProviderNotConfiguredError` with `TODO` markers. To add a provider: subclass
-   `CostProvider`, return `DailyServiceCost` tuples, register in `providers/registry.py`.
+1. **`app/providers/`** — `CostProvider` abstraction; all three clouds have live,
+   read-only integrations: `aws.py` (Cost Explorer `ce:GetCostAndUsage`), `gcp.py`
+   (BigQuery billing export; needs `GCP_BILLING_TABLE`), `azure.py` (Cost Management
+   Query API; needs `AZURE_SUBSCRIPTION_ID`). Unconfigured gcp/azure raise
+   `ProviderNotConfiguredError` → 501 with setup guidance. GCP/Azure SDKs are
+   optional extras (`pip install '.[gcp,azure]'`; Docker installs both). Note:
+   gcp/azure are unit-tested against mocked API responses but not yet verified
+   against real accounts. To add a provider: subclass `CostProvider`, return
+   `DailyServiceCost` tuples, register in `providers/registry.py`.
 2. **`app/services/`** — pure-ish business logic. `anomaly.py` is a pure function (no DB).
    `ingestion.py` orchestrates fetch → upsert → anomaly scan. `chat.py` / `digest.py`
    build DB context and call `ai_client.py`; both have deterministic fallbacks when
@@ -106,6 +111,8 @@ curl -X POST 'http://localhost:8000/api/ingest/aws?days=30'
 | `ANOMALY_THRESHOLD_PCT` | `20` | day-over-day % spike threshold |
 | `ANOMALY_MIN_SPEND_USD` | `1.0` | previous-day floor to suppress noise |
 | `AWS_REGION` + standard AWS cred vars | `us-east-1` | boto3 default credential chain |
+| `GCP_BILLING_TABLE` | *(empty)* | BigQuery billing-export table (`project.dataset.table`); ADC auth |
+| `AZURE_SUBSCRIPTION_ID` + `AZURE_TENANT_ID`/`CLIENT_ID`/`CLIENT_SECRET` | *(empty)* | Cost Management Reader role |
 
 ## Patterns to follow in this repo
 
@@ -126,8 +133,9 @@ curl -X POST 'http://localhost:8000/api/ingest/aws?days=30'
 
 ## Roadmap / TODO markers
 
-- `app/providers/gcp.py` — GCP Cloud Billing (BigQuery export) integration
-- `app/providers/azure.py` — Azure Cost Management integration
+- Verify GCP/Azure providers against real accounts (currently mock-tested only)
+- `app/providers/azure.py` — follow `next_link` pagination; `app/providers/gcp.py` —
+  net out credits in the export query
 - Alembic migrations; multi-tenant auth; scheduled ingest (cron/APScheduler) — the weekly
   digest is generated on demand at `GET /api/digest/weekly`; schedule externally, e.g.
   `0 8 * * MON curl -s localhost:8000/api/digest/weekly | mail ...`

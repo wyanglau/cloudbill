@@ -8,7 +8,7 @@ WORKDIR /srv/cloudbill
 COPY pyproject.toml README.md ./
 COPY app ./app
 COPY scripts ./scripts
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[gcp,azure]"
 
 EXPOSE 8000
 

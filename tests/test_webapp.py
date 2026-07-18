@@ -19,7 +19,7 @@ def test_providers_endpoint(client):
     body = client.get("/api/providers").json()
     assert body["success"] is True
     statuses = {p["name"]: p["status"] for p in body["data"]}
-    assert statuses == {"aws": "ready", "gcp": "not_implemented", "azure": "not_implemented"}
+    assert statuses == {"aws": "ready", "gcp": "needs_config", "azure": "needs_config"}
 
 
 def test_demo_reset_forbidden_outside_demo_mode(client):

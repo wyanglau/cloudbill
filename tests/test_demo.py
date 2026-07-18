@@ -38,7 +38,7 @@ def test_demo_provider_rejects_unknown_name():
         DemoCostProvider("oracle")
 
 
-def test_registry_returns_stub_by_default():
+def test_registry_returns_live_provider_by_default():
     assert isinstance(get_provider("gcp"), GcpCostProvider)
 
 
@@ -52,7 +52,9 @@ def test_provider_status_live_vs_demo():
     assert provider_status("aws") == {
         "name": "aws", "mode": "live", "implemented": True, "status": "ready",
     }
-    assert provider_status("gcp")["status"] == "not_implemented"
+    # gcp/azure are implemented but unconfigured in the test environment
+    assert provider_status("gcp")["status"] == "needs_config"
+    assert provider_status("azure")["status"] == "needs_config"
 
 
 def test_provider_status_all_ready_in_demo_mode(demo_mode):
