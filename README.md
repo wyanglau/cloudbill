@@ -54,7 +54,7 @@ wasteful. **It's open source now — take it, run it, break it, improve it.**
 ## Quick start — 60 seconds, no cloud account
 
 ```bash
-git clone <this-repo> && cd cloudbill
+git clone https://github.com/wyanglau/cloudbill.git && cd cloudbill
 DEMO_MODE=true docker compose up --build
 open http://localhost:8000
 ```
